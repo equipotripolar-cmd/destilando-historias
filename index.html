@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Destilando historias · Santiago Queirolo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#2b1d14;--paper:#f3e6cf;--ink:#3a2616;--gold:#b8863b;--wine:#7a1f2b;--line:#d9c7a3}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Lora',Georgia,serif;color:var(--ink);background:var(--bg);
+       background-image:radial-gradient(circle at 50% 0,#4a3223 0,#2b1d14 70%);min-height:100vh}
+  .wrap{max-width:560px;margin:0 auto;padding:24px 16px 48px}
+  header{text-align:center;color:var(--paper);padding:18px 0 8px}
+  header small{letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-size:.75rem}
+  h1{font-family:'Playfair Display',serif;font-weight:800;font-size:2.2rem;margin:.3em 0 .2em}
+  header p{margin:0 auto;max-width:34ch;opacity:.9;line-height:1.5}
+  .card{background:var(--paper);border:1px solid var(--gold);border-radius:6px;padding:22px 18px;margin-top:20px;
+        box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  label{display:block;font-weight:500;margin:14px 0 6px}
+  input[type=text],input[type=tel],input[type=email],input[type=number]{
+    width:100%;padding:12px;font:inherit;border:1px solid var(--line);background:#fffaf0;border-radius:4px;color:var(--ink)}
+  input:focus{outline:2px solid var(--gold)}
+  .drop{display:block;border:2px dashed var(--gold);border-radius:6px;text-align:center;padding:22px 12px;cursor:pointer;background:#fbf2de}
+  .drop img{max-width:100%;max-height:260px;border-radius:4px;display:none;margin:0 auto}
+  .drop span{display:block}
+  .hint{font-size:.85rem;opacity:.75;margin-top:6px}
+  .check{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;margin:12px 0;font-weight:400}
+  .check input{margin-top:3px;flex:none;width:18px;height:18px}
+  button{width:100%;margin-top:18px;padding:15px;border:0;border-radius:4px;background:var(--wine);color:#fff;
+         font:600 1.05rem 'Playfair Display',serif;letter-spacing:.04em;cursor:pointer}
+  button:disabled{opacity:.55;cursor:wait}
+  .msg{margin-top:14px;padding:12px;border-radius:4px;display:none;font-size:.95rem}
+  .msg.err{display:block;background:#f6d8d8;color:#6b1414}
+  .msg.ok{display:block;background:#dfe9cf;color:#2d4515}
+  footer{color:#cdb994;font-size:.78rem;text-align:center;margin-top:22px;line-height:1.5}
+  .hp{position:absolute;left:-9999px}
+  details{font-size:.82rem;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <small>Santiago Queirolo</small>
+    <h1>Destilando historias</h1>
+    <p>Sube una foto con tu botella y descubre cómo se vería tu historia en otro tiempo.</p>
+  </header>
+
+  <form class="card" id="f" novalidate>
+    <label class="drop" for="foto">
+      <img id="prev" alt="Vista previa">
+      <span id="dropTxt">📷 Toca para elegir tu fotografía</span>
+    </label>
+    <input type="file" id="foto" accept="image/*" hidden>
+    <div class="hint">Debe verse la botella Santiago Queirolo. Si sales con más personas, todas deben estar de acuerdo.</div>
+
+    <label for="nombre">Nombre completo</label>
+    <input type="text" id="nombre" autocomplete="name" maxlength="120" required>
+
+    <label for="celular">Celular</label>
+    <input type="tel" id="celular" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="Ej. 987654321" required>
+
+    <label for="correo">Correo electrónico</label>
+    <input type="email" id="correo" autocomplete="email" maxlength="120" required>
+
+    <label for="edad">Tu edad</label>
+    <input type="number" id="edad" min="18" max="99" inputmode="numeric" required>
+    <div class="hint">Solo mayores de 18 años.</div>
+
+    <input class="hp" type="text" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <label class="check"><input type="checkbox" id="c18"> Soy mayor de 18 años y la botella de mi foto es Santiago Queirolo.</label>
+    <label class="check"><input type="checkbox" id="cdatos">
+      <span>Autorizo el tratamiento de mis datos y de mi imagen para esta investigación académica (generar mi foto con IA, enviármela y contactarme). Los datos solo los verá el equipo del proyecto.
+      <details><summary>Más información</summary>
+      Finalidad: estudio académico sobre la campaña "Destilando historias". Responsable: [NOMBRE DEL EQUIPO / UNIVERSIDAD] — contacto: [CORREO]. Puedes pedir el acceso, la rectificación o la eliminación de tus datos y de tu foto en cualquier momento escribiendo a ese correo. Tu foto se procesa con un servicio de inteligencia artificial de terceros.</details></span></label>
+
+    <button id="btn" type="submit">Crear mi foto</button>
+    <div class="msg" id="msg"></div>
+  </form>
+
+  <footer>
+    Participar implica entrar a la actividad de visita a la taberna original (bases por definir).<br>
+    Tomar bebidas alcohólicas en exceso es dañino. Prohibida la venta a menores de 18 años.
+  </footer>
+</div>
+
+<script>
+// 👉 Pega aquí la URL de tu Apps Script publicado como aplicación web (termina en /exec)
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbyk8T1SgGsvhxhnQmYSBdYOlnOmoEs8iMSGBv6dEa_FdVexIyb46kpVfXQ9Z3Fg06dynw/exec
+";
+
+const $ = id => document.getElementById(id);
+let imgData = null;
+
+$("foto").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    imgData = await resize(file, 1280);
+    $("prev").src = imgData; $("prev").style.display = "block";
+    $("dropTxt").textContent = "Cambiar foto";
+  } catch { show("No pudimos leer esa imagen. Prueba con otra (JPG o PNG).", "err"); }
+});
+
+function resize(file, max){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, max / Math.max(im.width, im.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL("image/jpeg", 0.85));
+    };
+    im.onerror = rej; im.src = url;
+  });
+}
+
+function show(t, cls){ const m = $("msg"); m.className = "msg " + cls; m.textContent = t; }
+
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = {
+    nombre: $("nombre").value.trim(), celular: $("celular").value.replace(/[\s-]/g,""),
+    correo: $("correo").value.trim(), edad: parseInt($("edad").value,10),
+    web: $("web").value, mayor18: $("c18").checked, consentimiento: $("cdatos").checked, foto: imgData
+  };
+  if (!d.foto) return show("Sube tu fotografía.", "err");
+  if (d.nombre.split(/\s+/).length < 2) return show("Escribe tu nombre completo.", "err");
+  if (!/^\+?\d{7,15}$/.test(d.celular)) return show("Revisa tu número de celular.", "err");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.correo)) return show("Revisa tu correo electrónico.", "err");
+  if (!(d.edad >= 18)) return show("La actividad es solo para mayores de 18 años.", "err");
+  if (!d.mayor18 || !d.consentimiento) return show("Debes aceptar las dos casillas para participar.", "err");
+  if (ENDPOINT.startsWith("PEGAR")) return show("Falta configurar la URL del servidor (ENDPOINT).", "err");
+
+  $("btn").disabled = true; $("btn").textContent = "Creando tu historia… (puede tardar hasta un minuto)";
+  try {
+    const r = await fetch(ENDPOINT, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(d) });
+    const j = await r.json();
+    if (j.ok) { $("f").reset(); $("prev").style.display = "none"; $("dropTxt").textContent = "📷 Toca para elegir tu fotografía"; imgData = null;
+      show(j.mensaje || "¡Listo! Te enviaremos tu foto al correo. Ya estás participando.", "ok"); }
+    else show(j.error || "Ocurrió un error. Intenta de nuevo.", "err");
+  } catch { show("No pudimos conectar. Revisa tu internet e intenta otra vez.", "err"); }
+  $("btn").disabled = false; $("btn").textContent = "Crear mi foto";
+});
+</script>
+</body>
+</html>
