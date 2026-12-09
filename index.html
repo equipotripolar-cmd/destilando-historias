@@ -134,7 +134,7 @@ $("f").addEventListener("submit", async e => {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.correo)) return show("Revisa tu correo electrónico.", "err");
   if (!(d.edad >= 18)) return show("La actividad es solo para mayores de 18 años.", "err");
   if (!d.mayor18 || !d.consentimiento) return show("Debes aceptar las dos casillas para participar.", "err");
-  if (ENDPOINT.startsWith("PEGAR")) return show("Falta configurar la URL del servidor (ENDPOINT).", "err");
+  if (ENDPOINT.startsWith("https://script.google.com/macros/s/AKfycbyaKm-LncOnTLD2Rd-u0R-MqNy5pf5-VD7qDdn5pUyWEXjiz3BRIHlXOaNkzpfzlLXq/exec")) return show("Falta configurar la URL del servidor (ENDPOINT).", "err");
 
   $("btn").disabled = true; $("btn").textContent = "Creando tu historia… (puede tardar hasta un minuto)";
   try {
